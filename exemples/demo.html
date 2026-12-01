@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Démo decoupe-carte</title>
+<!--
+  Démo : du gros plan sur la Martinique au recul sur l'Atlantique, piloté par un curseur.
+  Avant de l'ouvrir, produire la carte à côté de ce fichier :
+    python3 -I ../scripts/decouper.py antilles-atlantique.json carte.js <sources>/ne_10m_land.geojson <sources>/ne_10m_minor_islands.geojson
+  puis servir le dossier parent (les modules ES ne se chargent pas en file://) :
+    python3 -m http.server 8000   →   http://localhost:8000/exemples/demo.html
+-->
+<style>
+  :root { --mer: #dfe8ea; --terre: #f4efe3; --cote: #24414d; --encre: #14232b; }
+  body { margin: 0; font: 15px/1.4 system-ui, sans-serif; color: var(--encre); background: var(--mer); }
+  .carte { position: relative; height: 80svh; overflow: hidden; }
+  .carte-mer { fill: var(--mer); }
+  .carte-terres { fill: var(--terre); stroke: var(--cote); stroke-width: 1.2; }
+  .carte-grille line { stroke: var(--cote); stroke-opacity: .18; stroke-width: 1; }
+  .trajet { fill: none; stroke: #c2412d; stroke-linecap: round; }
+  .repere { position: absolute; transform: translate(-50%, -130%); background: #fff; border: 1px solid var(--encre); padding: 2px 6px; font-size: 13px; white-space: nowrap; }
+  .echelle { position: absolute; left: 16px; bottom: 16px; font-size: 12px; }
+  .echelle span { display: block; height: 4px; border: 1px solid var(--encre); border-top: 0; }
+  .commandes { padding: 16px; display: grid; gap: 8px; }
+  .commandes code { font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="carte" id="carte">
+  <span class="repere" id="repere">Fort-de-France</span>
+  <div class="echelle"><span id="barre"></span><b id="km"></b></div>
+</div>
+<div class="commandes">
+  <label>Recul <input id="t" type="range" min="0" max="1" step="0.001" value="0" style="width:100%"></label>
+  <code id="limites"></code>
+</div>
+<script type="module">
+  import { TERRES, LIEUX } from './carte.js';
+  import { CarteSVG, cadrer, entre, arc, echelle, limites } from '../scripts/carte-vue.js';
+
+  const CADRAGES = {
+    martinique: { bureau: [-61.0, -14.8, 0.9, 0.6], mobile: [-61.0, -14.8, 0.55, 0.8] },
+    atlantique: { bureau: [-29, -30, 80, 62, 108], mobile: [-27, -28, 76, 58, 108] },
+  };
+  const el = document.getElementById('carte');
+  const carte = new CarteSVG(el, TERRES);
+  carte.dessus.innerHTML = `<path class="trajet" data-epaisseur="3" d="${arc(LIEUX.fortDeFrance, LIEUX.paris)}"/>`;
+  const t = document.getElementById('t');
+
+  function image() {
+    const W = el.clientWidth, H = el.clientHeight;
+    const vb = entre(cadrer(CADRAGES.martinique, W, H), cadrer(CADRAGES.atlantique, W, H), Number(t.value), LIEUX.fortDeFrance);
+    carte.vue(vb);
+    const [x, y] = carte.px(LIEUX.fortDeFrance);
+    Object.assign(document.getElementById('repere').style, { left: `${x}px`, top: `${y}px` });
+    const e = echelle(vb, W);
+    document.getElementById('barre').style.width = `${e.px}px`;
+    document.getElementById('km').textContent = `${e.km.toLocaleString('fr-FR')} km`;
+    document.getElementById('limites').textContent = 'Vue : ' + limites(vb).map((v) => v.toFixed(2)).join(', ');
+  }
+  t.addEventListener('input', image);
+  addEventListener('resize', image);
+  image();
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+{
+  "_lisez-moi": "Carte de l'Atlantique centrée sur les Petites Antilles : gros plan possible sur la Martinique, recul jusqu'à l'Europe. Cadre et règles en degrés (lon min, lat min, lon max, lat max).",
+  "cadre": [-92.0, -62.0, 34.0, 72.0],
+  "regles": [
+    {
+      "nom": "Gros plan : Martinique, Dominique, Guadeloupe",
+      "boites": [[-62.2, 13.8, -60.4, 16.8]],
+      "tolerance": 0.0015,
+      "decimales": 4,
+      "aire_min": 0.00002
+    },
+    {
+      "nom": "Vue moyenne : arc antillais, Guyane, France",
+      "boites": [[-64.0, 10.0, -59.0, 19.0], [-55.5, 1.5, -50.5, 6.5], [-5.5, 41.0, 10.0, 51.5]],
+      "tolerance": 0.01,
+      "decimales": 3,
+      "aire_min": 0.002
+    },
+    {
+      "nom": "Vu seulement de loin : au-delà de 55° N et de 30° S",
+      "lat_hors": [-30, 55],
+      "tolerance": 0.2,
+      "decimales": 1,
+      "aire_min": 0.3
+    }
+  ],
+  "defaut": { "nom": "Reste de l'Atlantique", "tolerance": 0.06, "decimales": 2, "aire_min": 0.002 },
+  "lieux": {
+    "fortDeFrance": [-61.07, 14.6],
+    "pointeAPitre": [-61.53, 16.24],
+    "cayenne": [-52.33, 4.94],
+    "paris": [2.35, 48.86]
+  },
+  "vues": {
+    "atlantique-telephone-portrait": [-84.0, -55.0, 26.0, 68.0],
+    "martinique-gros-plan": [-61.3, 14.3, -60.7, 15.0]
+  }
+}

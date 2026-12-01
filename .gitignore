@@ -1,0 +1,4 @@
+exemples/carte.js
+__pycache__/
+.DS_Store
+*.geojson
